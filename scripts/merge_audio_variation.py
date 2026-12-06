@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import numpy as np
 from scipy.io import wavfile
+from scipy import signal
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACOUSTIC_IN = os.path.join(ROOT, "audio", "input", "Wat U Want 2 (Acoustic).flac")
@@ -106,15 +107,14 @@ def main():
         part1 = ac_bed.copy()
         part1[n_trans_start:n_trans_end] += np.column_stack([panned_L * gain, panned_R * gain])
 
-        # --- Part 2: Rock -> Vocal-Free Rock Instrumental Bridge -> Slow ---
+        # --- Part 2: Rock -> Filtered Rock-Inst -> Pure Acoustic-Inst -> Acoustic Lyrics ---
         # At Bar 45 (RK 91.750s), swap vocal Rock to phase-locked Rock Instrumental for 4 bars (91.750s -> 98.810s)
         n_rk_drop = int(round(14.087 * sr))
         n_rk_r2s_start = int(round(91.750 * sr))
         n_rk_r2s_end = int(round(98.810 * sr))
         n_inst_bridge = n_rk_r2s_end - n_rk_r2s_start  # 4 bars (7.060s)
-        n_ac_fade = n_inst_bridge // 2                 # 2 bars (3.530s) crossfade from Inst -> Slow
+        n_overlap = n_inst_bridge // 2                 # 2 bars (3.530s) overlap Rock-Inst -> Acoustic-Inst
 
-        # Vocal Rock plays 14.087s -> 91.750s, then 20ms phase-locked swap to Rock Instrumental
         rk_body = rk_full[n_rk_drop:n_rk_r2s_start].copy()
         inst_bridge = inst_full[
             n_rk_r2s_start + INST_OFFSET_SAMPLES : n_rk_r2s_end + INST_OFFSET_SAMPLES
@@ -131,18 +131,36 @@ def main():
         rk_tail_overlap = rk_full[n_rk_r2s_start : n_rk_r2s_start + n_swap].copy()
         inst_bridge[:n_swap] = rk_tail_overlap * np.cos(t_swap) + inst_bridge[:n_swap] * np.sin(t_swap)
 
+        # Warm low-pass wash + cosine fade-out on the last 2 bars of Rock Instrumental
+        b_lp, a_lp = signal.butter(2, 650.0 / (0.5 * sr), btype="low")
+        inst_lp = signal.lfilter(b_lp, a_lp, inst_bridge[-n_overlap:], axis=0)
+        w_lp = np.linspace(0.0, 1.0, n_overlap)[:, None] ** 1.4
+        inst_bridge[-n_overlap:] = (1.0 - w_lp) * inst_bridge[-n_overlap:] + w_lp * inst_lp
+        t_r2s = np.linspace(0.0, np.pi / 2.0, n_overlap)[:, None]
+        inst_bridge[-n_overlap:] *= np.cos(t_r2s)
+
         rk_section = np.vstack([rk_body, inst_bridge])
 
-        # Fade out Rock Instrumental over its last 2 bars (95.280s -> 98.810s) as Slow (Acoustic) fades in
-        t_r2s = np.linspace(0.0, np.pi / 2.0, n_ac_fade)[:, None]
-        rk_section[-n_ac_fade:] *= np.cos(t_r2s)
+        # Pure vocal-free Acoustic Guitar Instrumental (4 bars: AC 0.200s -> 7.260s)
+        n_ac_inst_start = int(round(0.200 * sr))
+        n_ac_inst_end = int(round(7.260 * sr))
+        ac_inst = ac[n_ac_inst_start:n_ac_inst_end].copy()
+        # Fade in over the first 2 bars (overlapping the filtered Rock Instrumental fade-out),
+        # then play pure solo Acoustic Guitar for the next 2 bars!
+        ac_inst[:n_overlap] *= np.sin(t_r2s)
 
-        n_ac_enter = int(round(95.510 * sr))  # Aligned to RK 95.280s
-        ac_tail = ac[n_ac_enter:].copy()
-        ac_tail[:n_ac_fade] *= np.sin(t_r2s)
+        # Seamless 120ms pre-downbeat crossfade from Acoustic Instrumental (7.260s) into Acoustic Lyrics (98.970s -> end)
+        n_ac_vox_start = int(round(98.970 * sr))
+        n_xf_vox = int(round(0.120 * sr))
+        pre_vox = ac[n_ac_vox_start - n_xf_vox : n_ac_vox_start].copy()
+        theta_v = np.linspace(0.0, np.pi / 2.0, n_xf_vox)[:, None]
+        ac_inst[-n_xf_vox:] = ac_inst[-n_xf_vox:] * np.cos(theta_v) + pre_vox * np.sin(theta_v)
 
-        # Assemble Part 1 + rk_section (overlapping last n_ac_fade with ac_tail)
-        total_len = len(part1) + len(rk_section) - n_ac_fade + len(ac_tail)
+        ac_lyrics_tail = ac[n_ac_vox_start:].copy()
+        ac_slow_section = np.vstack([ac_inst, ac_lyrics_tail])
+
+        # Assemble Part 1 + rk_section (overlapping last n_overlap with ac_slow_section)
+        total_len = len(part1) + len(rk_section) - n_overlap + len(ac_slow_section)
         out = np.zeros((total_len, 2), dtype=np.float64)
 
         p = 0
@@ -150,9 +168,9 @@ def main():
         p += len(part1)
 
         out[p : p + len(rk_section)] += rk_section
-        p += len(rk_section) - n_ac_fade
+        p += len(rk_section) - n_overlap
 
-        out[p : p + len(ac_tail)] += ac_tail
+        out[p : p + len(ac_slow_section)] += ac_slow_section
 
         peak = np.max(np.abs(out))
         if peak > 0.944:
