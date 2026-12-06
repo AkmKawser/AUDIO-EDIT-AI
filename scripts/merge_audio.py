@@ -59,10 +59,13 @@ def main():
         theta_x = np.linspace(0.0, np.pi / 2.0, n_xfade)[:, None]
         loop1[-n_xfade:] = loop1[-n_xfade:] * np.cos(theta_x) + pickup * np.sin(theta_x)
 
-        loop2_and_cont = ac[n_ac_start_db : n_ac_loop_db + n_trans].copy()
-        ac_bed = np.vstack([loop1, loop2_and_cont])
+        loop2 = ac[n_ac_start_db:n_ac_loop_db].copy()
+        loop2[-n_xfade:] = loop2[-n_xfade:] * np.cos(theta_x) + pickup * np.sin(theta_x)
 
-        n_trans_start = len(loop1) + (n_ac_loop_db - n_ac_start_db)
+        loop3_and_cont = ac[n_ac_start_db : n_ac_loop_db + n_trans].copy()
+        ac_bed = np.vstack([loop1, loop2, loop3_and_cont])
+
+        n_trans_start = len(loop1) + len(loop2) + (n_ac_loop_db - n_ac_start_db)
         n_trans_end = len(ac_bed)
 
         n_ac_fade_start = n_trans_start + int(round(1.25 * sr))
