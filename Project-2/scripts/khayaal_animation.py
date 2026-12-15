@@ -25,6 +25,8 @@ K = OW / W
 Q = K / 1.5                               # for sizes first tuned at 1080p
 END = 49.66                               # length of the song
 BEAT = 60 / 87.2
+FATHER_BEARD = False                       # an old white beard on the father (taken out by request)
+PARTNER = "woman"                         # the white figure: "woman" or "father"
 FIRST = 5.45                              # first sung line
 GROUND, UNIT = 600, 3.3                   # floor line, stage px per figure unit
 
@@ -134,6 +136,59 @@ SHOWS = [(8.2, 9.7, 14.7, 15.85, "specks", 1.0), (19.2, 20.2, 24.3, 25.4, "speck
          (30.4, 31.3, 32.4, 33.2, "specks", 0.45), (38.6, 40.9, 46.6, 48.3, "rain", 1.0)]
 
 
+# ---------------------------------------------------------------- the father-and-son version
+# Figures are drawn in the same units. The father is shorter, stooped, and always keeps his stick in his far hand.
+M_REACHUP = pose((8, 50), (1, 39), (-8, 9), (10, 30), (6, 42), (10, 25), (19, 27), (15, 34), (23, 2), (18, 31), (29, 2))
+M_BOW2    = pose((19, 72), (10, 70), (0, 46), (5, 58), (9, 44), (12, 58), (15, 45), (-3, 24), (-5, 1), (4, 24), (6, 1))
+M_HUG     = pose((9, 89), (4, 79), (0, 49), (13, 68), (22, 62), (12, 60), (21, 52), (-3, 25), (-6, 1), (4, 25), (8, 1))
+
+F_STAND    = pose((-15, 76), (-9, 68), (2, 45), (-12, 56), (-14, 42), (11, 56), (14, 40), (-5, 23), (-8, 1), (5, 23), (7, 1))
+F_HAND     = pose((-16, 76), (-10, 68), (2, 45), (-20, 56), (-30, 41), (10, 55), (13, 39), (-5, 23), (-8, 1), (5, 23), (7, 1))
+F_SHOULDER = pose((-15, 76), (-9, 68), (2, 45), (-19, 64), (-30, 74), (11, 56), (14, 40), (-5, 23), (-8, 1), (5, 23), (7, 1))
+F_BLESS    = pose((-14, 76), (-8, 68), (2, 45), (-19, 70), (-27, 82), (11, 56), (14, 40), (-5, 23), (-8, 1), (5, 23), (7, 1))
+F_HUG      = pose((-10, 75), (-5, 68), (2, 45), (-14, 62), (-23, 56), (11, 56), (14, 40), (-5, 23), (-8, 1), (5, 23), (7, 1))
+
+
+def fwalking(t0, per=1.35):
+    """The father's slow walk, one step every 1.35 beats."""
+    def at(t):
+        ph = np.pi * (t - t0) / (BEAT * per)
+        sw, c = np.sin(ph), np.cos(ph)
+        l1, l2, bob = max(0, c) * 5, max(0, -c) * 5, abs(c)
+        return pose((-15, 76 + bob), (-9, 68 + bob), (2, 45 + bob), (-12 - 4 * sw, 56), (-14 - 7 * sw, 42),
+                    (11, 56), (14, 40), (-5 + 5 * sw, 23 + l1 / 2), (-8 + 11 * sw, 1 + l1),
+                    (5 - 5 * sw, 23 + l2 / 2), (7 - 11 * sw, 1 + l2))
+    return at
+
+
+FW1, FW2, FW3 = fwalking(8.2), fwalking(40.0), fwalking(42.5)
+SW = walking(0, 0, 42.6, 44.2)
+
+MAN_F = [(0, M_CURLED, 520), (7.4, M_CURLED, 520), (9.3, M_LOOK, 520), (11.0, M_LOOK, 520),
+         (12.2, M_REACHUP, 520), (14.4, M_REACHUP, 520), (15.4, M_CURLED, 520), (16.9, M_CURLED, 520),
+         (17.6, M_RISE, 535), (18.4, M_STAND, 560), (19.0, M_UNSTEADY, 570), (21.0, M_UNSTEADY, 572),
+         (21.9, M_HUG, 600, -1), (23.7, M_HUG, 600, -1), (24.5, M_EMPTY, 602, -1), (26.6, M_EMPTY, 606, -1),
+         (27.8, M_PRAY, 600, 1), (30.2, M_PRAY, 600), (31.0, M_RIBBON, 600), (32.3, M_RIBBON, 605),
+         (33.1, M_PRAY, 600), (33.7, M_STAND, 600),
+         (34.1, WALK_R, 650), (35.3, WALK_R, 850), (35.8, WALK_R, 855, -1), (36.9, WALK_L, 560, -1),
+         (37.5, M_BOW, 545), (38.3, M_BOW, 545), (39.5, M_CALM, 545), (40.6, M_CALM, 545),
+         (41.1, M_BOW2, 548), (42.1, M_BOW2, 548), (42.5, M_STAND, 552),
+         (42.6, SW, 560), (44.0, SW, 735), (44.5, M_STAND, 735), (44.9, M_HUG, 735), (46.8, M_HUG, 735),
+         (48.1, M_CALM, 735), (55.2, M_CALM, 735)]
+
+FATHER_F = [(8.0, FW1, 985), (12.0, FW1, 640), (12.6, F_HAND, 634), (14.5, F_HAND, 634), (15.85, F_HAND, 634),
+            (18.9, F_STAND, 490, -1), (19.6, F_SHOULDER, 490, -1), (21.0, F_SHOULDER, 490, -1),
+            (21.9, F_HUG, 545, -1), (25.4, F_HUG, 545, -1),
+            (30.2, F_STAND, 1060), (31.6, F_STAND, 1065), (33.2, F_STAND, 1075),
+            (38.4, F_STAND, 790), (40.0, FW2, 780), (40.9, FW2, 705), (41.2, F_BLESS, 697), (42.1, F_BLESS, 697),
+            (42.5, F_STAND, 700, -1), (42.6, FW3, 705, -1), (44.0, FW3, 790, -1), (44.5, F_STAND, 790, 1),
+            (44.9, F_HUG, 790), (49.0, F_HUG, 790)]
+
+if os.environ.get("KHAYAAL_VERSION", "father") == "father":
+    MAN, WOMAN, PARTNER = MAN_F, FATHER_F, "father"
+    OUT = os.path.join(ROOT, "audio", "output", "Khayaal animation 4K - Father and Son.mp4")
+
+
 def smooth(a):
     a = np.clip(a, 0, 1)
     return a * a * (3 - 2 * a)
@@ -215,6 +270,8 @@ def limb(d, path, widths, fill, line, rng, lw=1.7):
 
 
 def figure(layer, pts, face, woman, rng, t):
+    kind = woman if isinstance(woman, str) else ("woman" if woman else "man")     # man, woman or father
+    woman = kind != "man"
     d = ImageDraw.Draw(layer, "RGBA")
     pt = dict(zip(J, pts))
     neck, hip = pt["neck"], pt["hip"]
@@ -230,6 +287,8 @@ def figure(layer, pts, face, woman, rng, t):
     else:
         fill, back, line = (78, 76, 76, 215), (70, 68, 68, 235), (30, 28, 28, 255)
         sw, arm, thigh, waistw, hipw = 9.5, [5.4, 3.8, 1.9], [9.5, 6.0, 2.8], 8.0, 9.5
+    if kind == "father":
+        sw, arm, thigh, waistw, hipw = 8.2, [5.8, 4.8, 1.9], [8.4, 6.6, 3.0], 8.2, 9.6
     sw, waistw, hipw = sw * UNIT, waistw * UNIT, hipw * UNIT
     arm, thigh = np.array(arm) * UNIT, np.array(thigh) * UNIT
 
@@ -249,7 +308,7 @@ def figure(layer, pts, face, woman, rng, t):
         stroke(d, s, line, 2.0, rng)
     stroke(d, np.array([sh_a, neck + spine * 6, sh_b]), line, 1.4, rng)
 
-    if woman:   # skirt that trails behind her movement
+    if kind == "woman":   # skirt that trails behind her movement
         lag = np.clip(place(*sample(WOMAN, t - 0.22))[2][0] - hip[0], -70, 70)
         knee_y = (pt["ka"][1] + pt["kb"][1]) / 2
         hem_y = min(max(knee_y, hip[1] + 40), GROUND - 4)
@@ -265,6 +324,27 @@ def figure(layer, pts, face, woman, rng, t):
             stroke(d, s, line, 2.2, rng)
         for k in (7, 14):
             stroke(d, curve(waist, (waist + hem[k]) / 2 + 3, hem[k]), (255, 255, 255, 110), 1.2, rng)
+    elif kind == "father":   # panjabi: a knee-length kurta with a collar band and buttons
+        knee_y = (pt["ka"][1] + pt["kb"][1]) / 2
+        hem_y = hip[1] + 0.78 * (knee_y - hip[1])
+        hl, hr = np.array([hip[0] - hipw * 0.85, hem_y]), np.array([hip[0] + hipw * 0.85, hem_y])
+        tl = curve(sh_a, waist - side * waistw / 2, hl)
+        tr = curve(sh_b, waist + side * waistw / 2, hr)
+        u = np.linspace(0, 1, 14)[:, None]
+        hem = hl + (hr - hl) * u + np.c_[0 * u, np.sin(u * np.pi) * 5]
+        d.polygon(P(np.vstack([tl, hem, tr[::-1]])), fill=(255, 255, 255, 110))
+        for s_ in (tl, tr, hem):
+            stroke(d, s_, line, 2.0, rng)
+        centre = neck + spine * 4
+        low = neck + (hip - neck) * 0.62
+        stroke(d, np.array([centre, low]), line, 1.4, rng)                            # placket
+        for k_ in (0.12, 0.3, 0.48):
+            b_ = centre + (low - centre) * k_ * 1.6
+            dot(d, b_[0], b_[1], 1.3, (255, 255, 255, 255))
+        for sd in (-1, 1):                                                           # side slits
+            e_ = np.array([hl, hr][sd > 0])
+            stroke(d, np.array([e_, e_ - np.array([0, 20])]), line[:3] + (150,), 1.2, rng)
+        stroke(d, np.array([neck - side * 7, neck + spine * 5, neck + side * 7]), line, 1.5, rng)   # collar
     else:       # waistband and chest lines
         w = curve(hip - side * hipw / 2, hip - spine * 5, hip + side * hipw / 2)
         stroke(d, w, line, 1.8, rng)
@@ -272,10 +352,21 @@ def figure(layer, pts, face, woman, rng, t):
 
     for ankle, col in ((pt["fa"], back), (pt["fb"], fill)):       # feet
         if ankle[1] > GROUND - 45:
-            toe = ankle + (np.array([-7.0 * face, 9.0]) if woman else np.array([22.0 * face, 3.0]))
+            toe = ankle + {"woman": np.array([-7.0 * face, 9.0]), "father": np.array([-19.0 * face, 3.0])}.get(kind, np.array([22.0 * face, 3.0]))
             limb(d, curve(ankle, (ankle + toe) / 2 + [0, 2], toe), np.array([2.4, 2.0, 0.7]) * UNIT * (0.6 if woman else 1), col, line, rng, 1.4)
 
     front_arm()
+
+    if kind == "father":     # a walking stick with a curved handle, held in the hand away from you
+        grip = pt["hb"] + np.array([0.0, -1.5 * UNIT])
+        floor = max(pt["fa"][1], pt["fb"][1]) + 3
+        top = grip + np.array([0.0, -3.0 * UNIT])
+        stroke(d, np.array([top, [grip[0] + 5, floor]]), (255, 255, 255, 255), 3.6, rng, 0.5)
+        r_ = 3.2 * UNIT
+        th = np.linspace(0, 1.2 * np.pi, 16)[:, None]
+        crook = np.c_[top[0] - r_ * face + r_ * face * np.cos(th[:, 0]), top[1] - r_ * np.sin(th[:, 0])]
+        stroke(d, crook, (255, 255, 255, 255), 3.6, rng, 0.5)
+        stroke(d, np.array([grip + [-4, 0], grip + [5, 0]]), (255, 255, 255, 235), 4.4, rng, 0.3)   # his hand on it
 
     # head
     head, r = pt["head"], 5.6 * UNIT
@@ -289,13 +380,36 @@ def figure(layer, pts, face, woman, rng, t):
     d.polygon(P(oval), fill=(240, 240, 240, 150) if woman else (96, 94, 93, 245))
     stroke(d, oval, line, 1.8, rng)
 
-    if woman:   # long hair streaming
+    if kind == "woman":   # long hair streaming
         lag = np.clip(place(*sample(WOMAN, t - 0.3))[0][0] - head[0], -90, 90)
         for i in range(9):
             root = head + up * r * (1.05 - i * 0.04) + rt * (i - 4) * 2.2
             tip = head + np.array([lag + (26 + i * 5) * face + 8 * np.sin(t * 2.3 + i), 62 + i * 7 + 6 * np.sin(t * 3 + i * 2)])
             mid = head + np.array([r * 1.1 * face + lag * 0.4, 12 + i * 3])
             stroke(d, curve(root, mid, tip, 30), (255, 255, 255, 215), 2.6 - i * 0.17, rng, 0.7)
+    elif kind == "father":   # thin white hair at the back and sides, bald on top
+        for ring, a in ((1.05, 255), (1.14, 210), (1.23, 150), (1.32, 90)):
+            ang = np.linspace(-1.25, 0.95, 14)[:, None]
+            arc = head + up * np.sin(ang) * r * 1.1 * ring + rt * face * np.abs(np.cos(ang)) * r * 0.82 * ring - up * r * 0.1
+            stroke(d, arc, (255, 255, 255, a), 2.2, rng, 1.1)
+        if FATHER_BEARD:
+            # a long white beard, from ear to ear and hanging below the chin
+            ang = np.linspace(np.pi + 0.25, 2 * np.pi - 0.25, 20)[:, None]
+            sn, cs = np.sin(ang), np.cos(ang)
+            outer = head + up * (sn * r * 1.1 * (1 + 0.75 * -sn)) + rt * (cs * r * 0.92)
+            tt = np.linspace(1, -1, 14)[:, None]
+            inner = head + rt * (tt * r * 0.74) - up * (0.2 * r - 0.1 * r * (1 - tt ** 2))
+            d.polygon(P(np.vstack([outer, inner])), fill=(255, 255, 255, 235))
+            stroke(d, outer, (255, 255, 255, 255), 2.0, rng, 1.0)
+            stroke(d, inner, (255, 255, 255, 190), 1.4, rng, 0.8)
+            for k_ in range(1, 19, 2):                       # strands combed down through the beard
+                a_, b_ = inner[int(round(13 - k_ * 13 / 19))], outer[k_]
+                stroke(d, np.array([a_, (a_ + b_) / 2, b_]), (165, 165, 165, 150), 1.1, rng, 0.5)
+            stroke(d, np.array([head - up * 0.12 * r - rt * r * 0.5, head - up * 0.2 * r, head - up * 0.12 * r + rt * r * 0.5]),
+                   (255, 255, 255, 255), 2.4, rng, 0.5)      # moustache
+            for k_ in range(2, 18, 2):
+                root = outer[k_]
+                stroke(d, np.array([root, root - up * (5 + 6 * (k_ % 3)) + rt * (k_ - 10) * 0.35]), (255, 255, 255, 200), 1.4, rng, 0.6)
     else:       # short sketched hair
         for i in range(7):
             k = (i - 3) / 3
@@ -385,6 +499,36 @@ def dot(d, x, y, r, fill):
 
 def shadow(d, x, width, alpha):
     d.ellipse([(x - width) * SS, (GROUND - 6) * SS, (x + width) * SS, (GROUND + 12) * SS], fill=(50, 48, 48, int(alpha)))
+
+
+def aura(img, k, t):
+    """A warm halo that follows the whole outline of the figure and breathes slowly."""
+    sil = img.getchannel("A").point(lambda v: 255 if v > 15 else 0).reduce(2 * SS)
+    pulse = 0.88 + 0.12 * np.sin(t * 2.0)
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    for radius, alpha, colour in ((30, 0.55, (255, 232, 180)), (12, 0.8, (255, 244, 214)), (4, 0.9, (255, 252, 240))):
+        a = sil.filter(ImageFilter.GaussianBlur(radius)).resize(img.size, Image.BILINEAR)
+        a = a.point(lambda v: int(min(255, v * 1.5 * alpha * pulse * k)))
+        halo = Image.new("RGBA", img.size, colour + (0,))
+        halo.putalpha(a)
+        out.alpha_composite(halo)
+    return out
+
+
+def sparks(layer, mask, k, t):
+    """Tiny lights rising off the body."""
+    ys, xs = np.nonzero(np.array(mask.resize((W, H))) > 120)
+    if not len(xs):
+        return
+    glowing = Image.new("RGBA", layer.size, (255, 246, 215, 0))        # same colour underneath, so faint sparks stay light
+    d = ImageDraw.Draw(glowing, "RGBA")
+    for b in BURST[:70]:
+        i = int(b[0] * (len(xs) - 1))
+        phase = (t * (0.28 + 0.2 * b[1]) + b[2]) % 1
+        px = xs[i] + 16 * np.sin(phase * 6 + b[3] * 9) + 24 * (b[3] - 0.5)
+        py = ys[i] - 120 * phase
+        dot(d, px, py, 1.1 + 2.2 * b[3], (255, 246, 215, int(235 * np.sin(phase * np.pi) * k)))
+    layer.alpha_composite(glowing)
 
 
 def presence(t):
@@ -587,12 +731,12 @@ def frame(t):
     wom, wpts, here = None, None, presence(t)
     if here:
         wj, wx, wf, wl = sample(WOMAN, t)
-        wj[:3, 0] += sway * np.array([1.3, 1.0, 0.4])
-        wj[[4, 6], 1] += sway * np.array([1.6, -1.6])
+        wj[:3, 0] += sway * np.array([1.3, 1.0, 0.4]) * (0.4 if PARTNER == "father" else 1.0)
+        wj[[4, 6], 1] += sway * np.array([1.6, -1.6]) * (0.3 if PARTNER == "father" else 1.0)
         wpts = place(wj, wx, wf, wl)
         wom = Image.new("RGBA", layer.size)
         shadow(d, wx, 55, 35 * here[0] * here[4] * (1 - min(wl / 50, 0.8)))
-        figure(wom, wpts, wf, True, rng, t)
+        figure(wom, wpts, wf, PARTNER, rng, t)
 
     if 16.45 < t < 21.0:
         haze(d, mx, t)
@@ -614,15 +758,22 @@ def frame(t):
         mask = wom.getchannel("A")
         fade = vis * strength
         if fade > 0.01:
+            if PARTNER == "father":
+                layer.alpha_composite(aura(wom, fade, t))
             layer.alpha_composite(scale_alpha(glow(wom, 3.0, 1.0), fade * 0.8))
             layer.alpha_composite(scale_alpha(wom, fade))
         specks(layer, mask, amount, gathering, mode, strength, man[1] + [0, 40], t)
+        if PARTNER == "father" and fade > 0.01:
+            sparks(layer, mask, fade, t)
 
-    d = ImageDraw.Draw(layer, "RGBA")
+    dust = Image.new("RGBA", layer.size, (255, 255, 255, 0))
+    d = ImageDraw.Draw(dust, "RGBA")
     for m in MOTES:                                    # drifting dream motes
         px = (m[0] * W + t * (6 + 14 * m[2])) % W
         py = (m[1] * 560 - t * (4 + 9 * m[3])) % 560 + 40
         dot(d, px, py, 0.8 + 1.8 * m[3], (255, 255, 255, int(90 * (0.5 + 0.5 * np.sin(t * 1.7 + m[2] * 30)))))
+    layer.alpha_composite(dust)
+    d = ImageDraw.Draw(layer, "RGBA")
 
     if 14.15 < t < 16.4:                               # one tear: "my eyes are wet"
         ex, ey = man[0] + [12, 2]
