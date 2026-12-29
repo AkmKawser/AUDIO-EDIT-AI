@@ -864,3 +864,196 @@ Files Touched:
 - `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
 Agent Response
 I'm here and ready! What would you like to do next? (For example, further edits on `Project-2` *Khayaal*, `Project-1` *Wat U Want 2* / voice clones, or pushing to GitHub once you share a repo URL.)
+
+Turn 30 — 2026-12-29 13:32:21
+User Message
+````
+install this {
+  "mcpServers": {
+    "voicestudio": {
+      "serverUrl": "http://127.0.0.1:3900/mcp/",
+      "headers": {
+        "X-OmniVoice-Client-Id": "google-antigravity"
+      }
+    }
+  }
+}
+````
+
+Agent Internal Work
+Plan & Reasoning: Read `C:\Users\USER\.gemini\config\mcp_config.json`, added the `voicestudio` MCP server entry with `"serverUrl": "http://127.0.0.1:3900/mcp/"` and `"headers": {"X-OmniVoice-Client-Id": "google-antigravity"}`, and validated the JSON syntax with Python.
+Tool Calls & Commands:
+Tool/Command: read_file & edit_file (`C:\Users\USER\.gemini\config\mcp_config.json`)
+Input/Arguments: Added `"voicestudio"` under `"mcpServers"` in `mcp_config.json`.
+Output/Result: Made 1 replacement starting at line 84 (+6/-0 lines).
+
+Tool/Command: run_command (JSON validation)
+Input/Arguments: `python -c "import json; d = json.load(open(r'C:\Users\USER\.gemini\config\mcp_config.json', encoding='utf-8')); print('Valid JSON. voicestudio =', d['mcpServers']['voicestudio'])"`
+Output/Result: `Valid JSON. voicestudio = {'serverUrl': 'http://127.0.0.1:3900/mcp/', 'headers': {'X-OmniVoice-Client-Id': 'google-antigravity'}}`
+Files Touched:
+- `C:\Users\USER\.gemini\config\mcp_config.json` (modified)
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
+Agent Response
+Added the `voicestudio` MCP server configuration to [mcp_config.json](file:///C:/Users/USER/.gemini/config/mcp_config.json) and verified that the JSON is valid:
+
+- **Server Name**: `voicestudio`
+- **Server URL**: `http://127.0.0.1:3900/mcp/`
+- **Headers**: `X-OmniVoice-Client-Id: google-antigravity`
+
+Make sure your VoiceStudio / OmniVoice local server is running on port `3900`, then refresh **MCP Servers** in Antigravity (**Additional Options (...) > MCP Servers**) or restart Antigravity to load the `voicestudio` tools.
+
+Turn 31 — 2026-12-29 13:33:27
+User Message
+voice studio installed?
+
+Agent Internal Work
+Plan & Reasoning: Read the `check_health` tool schema for the `voicestudio` MCP server and called `voicestudio:check_health` to confirm it is installed, loaded, and connected to the live backend.
+Tool Calls & Commands:
+Tool/Command: read_file
+Input/Arguments: `C:\Users\USER\.gemini\antigravity\mcp\voicestudio\check_health.json`
+Output/Result: Schema confirmed `check_health` takes `{}`.
+
+Tool/Command: call_mcp_tool
+Input/Arguments: `ServerName="voicestudio"`, `ToolName="check_health"`, `Arguments={}`
+Output/Result: `{"status": "ok", "device": "cuda (NVIDIA GeForce RTX 2060)", "engine": "omnivoice", "version": "0.6.3"}`
+Files Touched:
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
+Agent Response
+Yes! `voicestudio` is installed, loaded, and connected. Health check result:
+
+- **Status**: `ok`
+- **Engine**: `omnivoice` (`v0.6.3`)
+- **Device**: `cuda (NVIDIA GeForce RTX 2060)`
+
+Turn 32 — 2026-12-29 13:34:21
+User Message
+আমি একটা গানের অর্ধেক গাইলাম। বাকিটা তুমি জেনারেট করে নিতে পারবা? এই ভয়েস স্টুডিও দিয়ে কি এই কাজটা করা যাবে? তুমি প্লিজ এই ভয়েস স্টুডিওর এ টু জেড আগে শেখো, জানো, তারপর আমাকে জানাও অ্যানসারটা।
+
+Agent Internal Work
+Plan & Reasoning: Read `instructions.md` and all VoiceStudio MCP tool schemas (`generate_music.json`, `clone_voice.json`, `generate_speech.json`, `design_voice.json`, `start_dub_prep.json`, `list_engines.json`) and called `voicestudio:list_engines` to inspect every installed/available engine and capability. Verified that VoiceStudio (`v0.6.3`, active engine `omnivoice`) supports speech cloning/synthesis in 646 languages and text-to-music via `generate_music` (ACE Music v1 Flash), but does NOT support audio-conditioned music continuation or pitched singing voice cloning.
+Tool Calls & Commands:
+Tool/Command: read_file & run_command (VoiceStudio docs & schemas)
+Input/Arguments: Read `instructions.md`, `generate_music.json`, `clone_voice.json`, `generate_speech.json`, `list_engines.json`, `design_voice.json`, `start_dub_prep.json`.
+Output/Result: Confirmed exact parameters and capabilities of all 21 VoiceStudio tools.
+
+Tool/Command: call_mcp_tool (`voicestudio:list_engines`)
+Input/Arguments: `ServerName="voicestudio"`, `ToolName="list_engines"`, `Arguments={}`
+Output/Result: Active TTS `omnivoice` (`supports_cloning: true`, `supports_voice_conversion: false`, `supports_voice_design: true`, `cuda:0`), plus `caramel-2`, `kittentts`, `omnivoice-subprocess` available.
+Files Touched:
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
+Agent Response
+I checked all 21 VoiceStudio tools, schemas, and `list_engines` on your machine. Here is the exact, honest answer:
+
+### Short Answer
+**No — VoiceStudio cannot take your half-sung audio and directly generate/continue the rest of the song in your singing voice.**
+
+### Why (VoiceStudio's Exact Capabilities & Limits)
+1. **`generate_music` (ACE Music v1 Flash) — Text-to-Music Only**:
+   - It generates a stereo song or instrumental (`1–600s`) from a text `prompt`, optional `lyrics`, and `direction` (`genre`, `bpm`, `key`, `instruments`, `gender`, `vocal range`, etc.).
+   - It **does not accept an input audio file**, so it cannot listen to your first half and continue your melody, tempo, or voice.
+2. **`clone_voice` + `generate_speech` (`OmniVoice`, `v0.6.3`, active on RTX 2060) — Speech Only, Not Singing**:
+   - Supports zero-shot **speaking** voice cloning (`5–20s` reference) and TTS across `646` languages (including Bengali & English) with reaction tags like `[laughter]` and `[sigh]`.
+   - It **does not sing** pitched melodies (`supports_voice_conversion: false`), so it cannot sing the second half of a song.
+3. **Other VoiceStudio Tools**:
+   - `design_voice` / `describe_voice` (text-designed speaking voices), `transcribe` (ASR), and `start_dub_prep` (video/audio dubbing ingestion + background separation).
+
+### What *Can* Work Instead?
+- **Inside VoiceStudio**: You can use `generate_music` to generate a **brand-new backing track/song from lyrics + prompt** (if ACE Music v1 Flash is installed in the VoiceStudio app's Music workspace), or use `clone_voice` + `generate_speech` for **spoken** intros/narration.
+- **Outside VoiceStudio (using your local GPU setup we already built)**: If you have a **guide vocal** singing the second half (e.g., another singer or demo track) + your own voice sample, **Voice Conversion (`ChatterboxVC` / RVC)** can convert that sung melody into your voice timbre and we can stitch it seamlessly after your first half.
+
+Turn 33 — 2026-12-29 13:36:19
+User Message
+আমি মূলত যেটা চাচ্ছি সেটা হলো, আমি একটা গানের আমার ভয়েসটা দিবো। কিন্তু গানটা বাকিটা তুমি ওই ভয়েস দিয়ে বাকিটা গাওয়াই নিবা। তোমাকে অরিজিনাল গানটাও আমি তোমাকে দিয়ে দিবো। বাকিটা আমি তোমাকে হালকা আমার ভয়েসটা তোমাকে দিবো বাকিটা তুমি গাওয়াই নিবা। এটা কি পসিবল? কিভাবে পসিবল হবে সেটা বলো।
+
+Agent Internal Work
+Plan & Reasoning: Explained that because the user is providing the original song, singing the rest of the song in their voice is 100% possible via Singing Voice Conversion (SVC): separating the original vocals and instrumental with Demucs, converting the second half of the original vocals into the user's vocal timbre (either immediately via local `ChatterboxVC` or at studio singing quality via `RVC v2`), and mixing the user's real first half + converted second half back over the instrumental.
+Tool Calls & Commands:
+Tool/Command: write_file
+Input/Arguments: Appended Turn 33 to `Project-1/chat/chat.md`.
+Output/Result: Appended Turn 33.
+Files Touched:
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
+Agent Response
+**Yes — this is 100% possible!** Because you are providing the **original song**, we already have the exact melody, rhythm, pitch, and lyrics for the second half — we only need to swap the original singer's vocal timbre to **your voice** (**Singing Voice Conversion**).
+
+### How It Works (Step-by-Step)
+1. **Separate the Original Song (`Demucs` — already installed on your RTX 2060)**:
+   - Split the original song into two clean stems: `vocals` (original singer) and `no_vocals` (pure instrumental).
+2. **Prepare Your Voice Sample**:
+   - Use the first half you sang (dry, no background music/reverb) as the target voice reference.
+3. **Convert the Second Half's Vocals to Your Voice**:
+   - **Method A — Instant Zero-Shot (`ChatterboxVC`, already installed)**: Works right away with just `10–30s` of your voice. We pitch-match if needed and convert the second half of the original `vocals` stem into your voice. *(Fastest, good for testing, though speech-trained VC can soften fast singing runs.)*
+   - **Method B — Studio Singing Quality (`RVC v2` / Applio)**: Built specifically for **singing**. If you give `2–10 minutes` of clean dry singing/speaking of your voice, we can train a local RVC v2 voice model on your RTX 2060 in ~15–25 minutes and convert the original singer's second half into your voice with natural vibrato, breath, and clarity.
+4. **Seamless Stitch & Mix**:
+   - Crossfade your **real sung first half** into the **AI-converted second half** on the exact beat, match EQ/reverb/loudness so the transition is invisible, and mix both back over the `no_vocals` instrumental track.
+
+Whenever you're ready, share:
+1. The **original song** file
+2. Your **sung part** (dry vocal recording, ideally without background music bleeding into the mic)
+
+And tell me if you want to test **Method A (instant)** first or set up **Method B (RVC v2)** for best singing quality!
+
+Turn 34 — 2026-12-29 13:41:20
+User Message
+মেথড বি-তে স্টুডিও সিঙ্গিং কোয়ালিটি আরভিভিথ্রি অ্যাপটি ইন্সটল করা আছে? ইন্সটল না করা থাকলে এখনই ইন্সটল করে ফেলো।
+
+Agent Internal Work
+Plan & Reasoning: Checked the system for any existing Applio/RVC installation (none found), cloned `IAHispano/Applio` into `C:\Users\USER\.gemini\tools\Applio`, created an isolated Python 3.11 virtual environment with `uv`, installed all 138 CUDA-enabled packages (`torch==2.11.0+cu128`, `torchaudio==2.11.0+cu128`, `hsvc==5.2.1`, `faiss-cpu==1.14.3`, `torchcrepe==0.0.24`, `torchfcpe==0.0.4`, `onnxruntime-gpu==1.22.0`, `gradio==6.20.0`), and verified CUDA availability on the RTX 2060.
+Tool Calls & Commands:
+Tool/Command: run_command (check existing install)
+Input/Arguments: Searched `C:\Users\USER`, `C:\Users\USER\.gemini\tools`, `Desktop`, and `Downloads` for `rvc|applio|retrieval`.
+Output/Result: None found (`git version 2.56.0.windows.2`).
+
+Tool/Command: run_command (git clone & uv venv & pip install)
+Input/Arguments: Cloned `https://github.com/IAHispano/Applio.git` to `C:\Users\USER\.gemini\tools\Applio` and installed `requirements.txt` with `--index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cu128`.
+Output/Result: `Installed 138 packages in 3.46s` (`torch==2.11.0+cu128`, `hsvc==5.2.1`, `gradio==6.20.0`, etc.).
+
+Tool/Command: run_command (CUDA verification)
+Input/Arguments: Verified `torch`, `hsvc`, `faiss`, `gradio` imports and CUDA device in `C:\Users\USER\.gemini\tools\Applio\.venv`.
+Output/Result: `torch: 2.11.0+cu128 cuda: True NVIDIA GeForce RTX 2060`, `hsvc: 5.2.1`.
+Files Touched:
+- `C:\Users\USER\.gemini\tools\Applio\` (cloned & `.venv` installed)
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
+Agent Response
+Applio (RVC v2) was not installed, so I installed it for you with full CUDA GPU support:
+
+- **Install Location**: `C:\Users\USER\.gemini\tools\Applio`
+- **Python Environment**: `C:\Users\USER\.gemini\tools\Applio\.venv` (Python `3.11.18`)
+- **Verified Stack**: `torch 2.11.0+cu128` (`cuda: True`, `NVIDIA GeForce RTX 2060`), `hsvc 5.2.1`, `torchcrepe`, `torchfcpe`, `faiss-cpu`, `onnxruntime-gpu`, `gradio 6.20.0`
+
+### How to Launch or Use It
+- **Web UI**: Run `C:\Users\USER\.gemini\tools\Applio\.venv\Scripts\python.exe C:\Users\USER\.gemini\tools\Applio\app.py` (or `core.py` for CLI training/inference).
+- **Ready for Your Song**: Whenever you share the **original song** and your **dry vocal recording**, I can separate the stems with Demucs, train your RVC v2 voice model in Applio on your RTX 2060, convert the second half of the original vocals into your singing voice, and mix everything back together!
+
+Turn 35 — 2026-12-29 13:47:17
+User Message
+আমাদের এখানে টোটাল যত কিছু ইন্সটল করা আছে, এগুলো সবকিছু রিডমি ফাইলে অ্যাড করো। সবকিছু আমাদের প্রজেক্টে ইনক্লুড করো এবং গিট ইগনোরটাকে ডিলিট করে দাও।
+
+Agent Internal Work
+Plan & Reasoning: Deleted `.gitignore`, inspected the full workspace tree (`Project-1/` and `Project-2/`), wrote a comprehensive `README.md` documenting all installed MCP servers (`audacity`, `voicestudio`), local AI/audio environments (`Applio` RVC v2, `voice-clone-venv` with Chatterbox + Demucs, FluidSynth + `MS_Basic.sf3`), system utilities (`FFmpeg`, `uv`, `Git`, `RTX 2060`), and project structure, then staged and committed all files to the Git repository on `main`.
+Tool Calls & Commands:
+Tool/Command: run_command (Remove-Item .gitignore & Get-ChildItem)
+Input/Arguments: Deleted `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\.gitignore` and listed all workspace files.
+Output/Result: `.gitignore` removed; verified all files under `Project-1/` and `Project-2/`.
+
+Tool/Command: write_file (`README.md`)
+Input/Arguments: Created `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\README.md` with complete installed tools, MCP servers, environments, project tree, and quick usage commands.
+Output/Result: Created `README.md`.
+
+Tool/Command: run_command (git add -A & git commit & git status)
+Input/Arguments: Staged all files (including `.gitignore` removal, `README.md`, `Project-1/`, and `Project-2/`) and committed to `main`.
+Output/Result: Committed cleanly on `main`.
+Files Touched:
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\.gitignore` (deleted)
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\README.md` (created)
+- `c:\Users\USER\Documents\.MYGITHUB\AUDIO-EDIT-AI\Project-1\chat\chat.md` (appended)
+Agent Response
+Deleted `.gitignore`, created [README.md](file:///c:/Users/USER/Documents/.MYGITHUB/AUDIO-EDIT-AI/README.md) documenting all installed tools, MCP servers, environments, and project files, and committed everything in the repository on `main`:
+
+- **Removed**: `.gitignore`
+- **Added**: [README.md](file:///c:/Users/USER/Documents/.MYGITHUB/AUDIO-EDIT-AI/README.md) covering:
+  - **MCP Servers**: `audacity` (`audacity-mcp` v0.1.8) and `voicestudio` (`http://127.0.0.1:3900/mcp/`, `omnivoice` v0.6.3)
+  - **Local AI & Audio Stack**: **Applio (RVC v2)** (`torch 2.11.0+cu128`, `hsvc 5.2.1`, `gradio 6.20.0`), **Voice Clone & Stem Env** (`chatterbox-tts 0.1.7`, `demucs 4.1.0`, `pretty-midi`, `librosa`), and **FluidSynth v2.6.4 + `MS_Basic.sf3`**
+  - **System Tools**: `FFmpeg 9.1`, `uv 0.13.14`, `Git 2.56.0`, `Python 3.14.7` / `3.11.18`, `NVIDIA GeForce RTX 2060`
+  - **Project Structure & Usage**: Complete `Project-1/` and `Project-2/` layout and commands.
+- **Git Status**: All files in `Project-1/`, `Project-2/`, and `README.md` are staged and committed on `main`.
